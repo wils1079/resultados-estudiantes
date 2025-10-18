@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Resultado Detallado</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="bg-light">
+  <div class="container py-4">
+    <a href="/" class="btn btn-link">&larr; Volver</a>
+    <div class="card p-3">
+      <h4>Resultado Detallado</h4>
+      <div id="basicInfo" class="mb-3"></div>
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>Materia</th><th>Puntaje</th><th>Nivel</th>
+          </tr>
+        </thead>
+        <tbody id="breakdownBody"></tbody>
+        <tfoot>
+          <tr>
+            <td><strong>Nivel de Inglés (CEFR)</strong></td>
+            <td id="englishScore"></td>
+            <td id="englishLevelCell"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+<script>
+async function load() {
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  if (!id) {
+    document.getElementById('basicInfo').innerText = 'ID no provisto';
+    return;
+  }
+  const res = await fetch('/api/public/records/' + id);
+  if (!res.ok) {
+    document.getElementById('basicInfo').innerText = 'Registro no encontrado';
+    return;
+  }
+  const r = await res.json();
+  document.getElementById('basicInfo').innerHTML = `<strong>${r.firstName} ${r.lastName}</strong> — Documento: ${r.document} — Puntaje total: ${r.totalScore} — Nivel: ${r.level} — Estado: ${r.status}`;
+  const tbody = document.getElementById('breakdownBody');
+  tbody.innerHTML = '';
+  (r.breakdown || []).forEach(b => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${b.name}</td><td>${b.score}</td><td>${b.level}</td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('englishScore').innerText = (r.breakdown || []).find(b => b.name.toLowerCase().includes('inglés'))?.score ?? '';
+  document.getElementById('englishLevelCell').innerText = r.englishLevel ?? '';
+}
+load();
+</script>
+</body>
+</html>
